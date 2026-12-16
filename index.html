@@ -40,6 +40,8 @@ h1{font-size:32px}
 .meta{margin:4px 0 0;font-size:14px;color:var(--mut);font-weight:500}
 .meta b{color:var(--ink);font-weight:600}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bilgi{margin:8px auto 0;color:var(--ink)}
+#bilgi:empty{display:none}
 #durum{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-weight:600;font-size:15px}
 .nokta{width:10px;height:10px;border-radius:50%;background:var(--acc);animation:nb .9s ease-in-out infinite alternate}
 @keyframes nb{to{opacity:.25}}
@@ -143,6 +145,7 @@ summary::-webkit-details-marker{display:none}
       <select id="arsiv"><option>Arşiv</option></select>
     </div>
   </div>
+  <p class="in meta" id="bilgi" role="status" aria-live="polite"></p>
 </header>
 
 <nav id="sekmeler" class="px" role="tablist" aria-label="Bülten bölümleri"></nav>
@@ -444,22 +447,37 @@ const OS_APP_ID="e90b2e40-aeb8-40e3-9712-fcd90ee54a62";
   window.OneSignalDeferred.push(async function(OneSignal){
     try{await OneSignal.init({appId:OS_APP_ID,serviceWorkerPath:taban.slice(1)+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:taban}})}
     catch(e){return}
-    const yaz=()=>{
+    const bilgi=$('#bilgi');
+    const ENGEL='Tarayıcın bu sitenin bildirimlerini engelliyor. Adres çubuğundaki kilit (ya da üstü çizili zil) simgesine dokun → İzinler → Bildirimler → İzin ver, sonra sayfayı yenile.';
+    const yaz=mesaj=>{
       btn.hidden=false;
-      if(!OneSignal.Notifications.isPushSupported()){btn.disabled=true;btn.className='';btn.textContent=ios?'Bildirim için önce ana ekrana ekle':'Bu tarayıcı bildirim desteklemiyor';return}
+      if(!OneSignal.Notifications.isPushSupported()){btn.disabled=true;btn.className='';btn.textContent=ios?'Bildirim için önce ana ekrana ekle':'Bu tarayıcı bildirim desteklemiyor';bilgi.textContent=ios?'iPhone’da Safari → Paylaş → Ana Ekrana Ekle yap, siteyi GB simgesinden açıp tekrar dene.':'Bildirim için siteyi Chrome’da aç.';return}
       const acik=OneSignal.User.PushSubscription.optedIn;
+      const izin='Notification' in window?Notification.permission:'default';
       btn.disabled=false;
-      btn.className=acik?'':'pri';
-      btn.textContent=acik?'Bildirimler açık · kapat':'Bildirim al';
+      if(acik){btn.className='';btn.textContent='Bildirimler açık · kapat'}
+      else if(izin==='denied'){btn.className='';btn.textContent='Bildirim izni engelli'}
+      else{btn.className='pri';btn.textContent='Bildirim al'}
+      bilgi.textContent=mesaj||(!acik&&izin==='denied'?ENGEL:'');
     };
     yaz();
-    OneSignal.User.PushSubscription.addEventListener('change',yaz);
+    OneSignal.User.PushSubscription.addEventListener('change',()=>yaz(OneSignal.User.PushSubscription.optedIn?'Bildirimler açıldı. Her pazar bülten hazır olunca haber vereceğiz.':''));
+    OneSignal.Notifications.addEventListener('permissionChange',()=>yaz());
     btn.addEventListener('click',async()=>{
+      if(OneSignal.User.PushSubscription.optedIn){
+        try{await OneSignal.User.PushSubscription.optOut()}catch(e){}
+        yaz('Bildirimler kapatıldı.');return;
+      }
+      if('Notification' in window&&Notification.permission==='denied'){yaz(ENGEL);return}
+      btn.disabled=true;btn.textContent='İzin bekleniyor…';
       try{
-        if(OneSignal.User.PushSubscription.optedIn)await OneSignal.User.PushSubscription.optOut();
-        else await OneSignal.User.PushSubscription.optIn();
-      }catch(e){}
-      yaz();
+        if('Notification' in window&&Notification.permission==='default')await OneSignal.Notifications.requestPermission();
+        await OneSignal.User.PushSubscription.optIn();
+      }catch(e){yaz('Abonelik başlatılamadı: '+String(e&&e.message||e));return}
+      const izin='Notification' in window?Notification.permission:'default';
+      if(izin==='granted')yaz(OneSignal.User.PushSubscription.optedIn?'Bildirimler açıldı. Her pazar bülten hazır olunca haber vereceğiz.':'İzin verildi, abonelik tamamlanıyor…');
+      else if(izin==='denied')yaz(ENGEL);
+      else yaz('İzin verilmedi. İzin sorusu görünmediyse adres çubuğundaki zil ya da kilit simgesine dokunup bildirimlere izin ver.');
     });
   });
 })();
