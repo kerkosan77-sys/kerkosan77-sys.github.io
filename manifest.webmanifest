@@ -1,7 +1,7 @@
 {
-  "name": "Günlük Bülten",
-  "short_name": "Bülten",
-  "description": "Türkiye ekonomisi, yapay zekâ, Çin teknolojisi, girişimler ve dünya gündemi; günlük kısa bülten ve piyasa grafikleri.",
+  "name": "Haftalık Bülten",
+  "short_name": "Haftalık Bülten",
+  "description": "Türkiye ekonomisi, yapay zekâ, Çin teknolojisi, girişimler ve dünya gündemi; her pazar güncellenen bülten ve piyasa grafikleri.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
