@@ -445,9 +445,20 @@ const OS_APP_ID="e90b2e40-aeb8-40e3-9712-fcd90ee54a62";
   s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;
   document.head.appendChild(s);
   window.OneSignalDeferred.push(async function(OneSignal){
-    try{await OneSignal.init({appId:OS_APP_ID,serviceWorkerPath:taban.slice(1)+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:taban}})}
-    catch(e){return}
     const bilgi=$('#bilgi');
+    try{await OneSignal.init({appId:OS_APP_ID,serviceWorkerPath:taban.slice(1)+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:taban}})}
+    catch(e){
+      if(location.hash==='#tani'){btn.hidden=false;btn.disabled=true;btn.textContent='OneSignal başlatılamadı';bilgi.textContent='Tanı · sürüm 4 · başlatma hatası: '+String(e&&e.message||e)}
+      return;
+    }
+    const tani=async()=>{
+      if(location.hash!=='#tani')return;
+      let sw=[];try{sw=(await navigator.serviceWorker.getRegistrations()).map(x=>x.scope.replace(location.origin,''))}catch(e){}
+      const ps=OneSignal.User.PushSubscription;
+      bilgi.textContent='Tanı · sürüm 4 · destek: '+OneSignal.Notifications.isPushSupported()+' · izin: '+('Notification' in window?Notification.permission:'yok')+' · abone: '+ps.optedIn+' · kimlik: '+(ps.id?'var':'yok')+' · jeton: '+(ps.token?'var':'yok')+' · servis: '+(sw.join(',')||'yok')+(son?' · son hata: '+son:'');
+    };
+    let son='';
+    window.addEventListener('hashchange',tani);
     const ENGEL='Tarayıcın bu sitenin bildirimlerini engelliyor. Adres çubuğundaki kilit (ya da üstü çizili zil) simgesine dokun → İzinler → Bildirimler → İzin ver, sonra sayfayı yenile.';
     const yaz=mesaj=>{
       btn.hidden=false;
@@ -459,6 +470,7 @@ const OS_APP_ID="e90b2e40-aeb8-40e3-9712-fcd90ee54a62";
       else if(izin==='denied'){btn.className='';btn.textContent='Bildirim izni engelli'}
       else{btn.className='pri';btn.textContent='Bildirim al'}
       bilgi.textContent=mesaj||(!acik&&izin==='denied'?ENGEL:'');
+      tani();
     };
     yaz();
     OneSignal.User.PushSubscription.addEventListener('change',()=>yaz(OneSignal.User.PushSubscription.optedIn?'Bildirimler açıldı. Her pazar bülten hazır olunca haber vereceğiz.':''));
@@ -470,10 +482,12 @@ const OS_APP_ID="e90b2e40-aeb8-40e3-9712-fcd90ee54a62";
       }
       if('Notification' in window&&Notification.permission==='denied'){yaz(ENGEL);return}
       btn.disabled=true;btn.textContent='İzin bekleniyor…';
+      const zaman=setTimeout(()=>{son='izin isteği 20 sn içinde yanıt vermedi';yaz('Tarayıcı izin isteğine yanıt vermedi. Adres çubuğundaki zil ya da kilit simgesinden bildirimlere izin verip sayfayı yenile.')},20000);
       try{
         if('Notification' in window&&Notification.permission==='default')await OneSignal.Notifications.requestPermission();
         await OneSignal.User.PushSubscription.optIn();
-      }catch(e){yaz('Abonelik başlatılamadı: '+String(e&&e.message||e));return}
+      }catch(e){clearTimeout(zaman);son=String(e&&e.message||e);yaz('Abonelik başlatılamadı: '+son);return}
+      clearTimeout(zaman);
       const izin='Notification' in window?Notification.permission:'default';
       if(izin==='granted')yaz(OneSignal.User.PushSubscription.optedIn?'Bildirimler açıldı. Her pazar bülten hazır olunca haber vereceğiz.':'İzin verildi, abonelik tamamlanıyor…');
       else if(izin==='denied')yaz(ENGEL);
