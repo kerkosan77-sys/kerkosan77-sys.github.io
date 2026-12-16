@@ -1,0 +1,16 @@
+{
+  "name": "Günlük Bülten",
+  "short_name": "Bülten",
+  "description": "Türkiye ekonomisi, yapay zekâ, Çin teknolojisi, girişimler ve dünya gündemi; günlük kısa bülten ve piyasa grafikleri.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16110f",
+  "theme_color": "#16110f",
+  "icons": [
+    {"src": "simge/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "simge/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "simge/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

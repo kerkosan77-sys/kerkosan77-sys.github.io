@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Günlük bülten</title>
+<meta name="description" content="Türkiye ekonomisi ve dış ilişkiler, yapay zekâ ve teknoloji, Çin teknolojisi, girişimler ve dünya gündemi: her pazar güncellenen kaynaklı haftalık bülten ve piyasa grafikleri.">
+<meta name="theme-color" content="#16110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="simge/favicon-32.png">
+<link rel="apple-touch-icon" href="simge/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bülten">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16110f;--surf:#1f1815;--surf2:#271e1a;--ink:#ebe3dd;--mut:#a99d96;--line:#352a25;--acc:#ff6b3d;--acc2:#ff9470;--up:#6fca93;--dn:#ff7d70}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.px{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:var(--acc2)}
+button,select{font:600 16px/1 "Instrument Sans",system-ui,sans-serif;min-height:44px;border-radius:999px;padding:0 18px;cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--line)}
+button:hover,select:hover{border-color:var(--mut)}
+.pri{background:var(--acc);border-color:var(--acc);color:#1a0f0b}
+.pri:hover{background:#ff7d55;border-color:#ff7d55}
+button:disabled{opacity:.55;cursor:default}
+select{background:var(--bg);padding:0 12px;max-width:100%}
+
+header{flex:none;background:var(--surf);padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+h1{font-size:32px}
+.meta{margin:4px 0 0;font-size:14px;color:var(--mut);font-weight:500}
+.meta b{color:var(--ink);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#durum{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-weight:600;font-size:15px}
+.nokta{width:10px;height:10px;border-radius:50%;background:var(--acc);animation:nb .9s ease-in-out infinite alternate}
+@keyframes nb{to{opacity:.25}}
+
+#sekmeler{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--surf);border-bottom:1px solid var(--line);padding-block:4px 8px}
+#sekmeler::-webkit-scrollbar{display:none}
+#sekmeler button{flex:none;border:0;padding:0 16px;color:var(--mut);background:transparent}
+#sekmeler button:hover{color:var(--ink);background:var(--surf2)}
+#sekmeler button[aria-selected=true]{background:var(--acc);color:#1a0f0b}
+
+#pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#pager::-webkit-scrollbar{display:none}
+#bolumler{display:contents}
+.panel{position:relative;flex:0 0 100%;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;overscroll-behavior-y:contain;padding-top:clamp(20px,3vw,36px);padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.panel h2{font-size:clamp(32px,4vw,44px);margin-bottom:6px}
+.say{font:500 15px "Instrument Sans",sans-serif;color:var(--mut);margin-left:10px;vertical-align:middle}
+
+.lead{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:820px){.lead{grid-template-columns:minmax(0,1fr)}}
+.etiket{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--acc2)}
+#manset{font-size:clamp(32px,4.6vw,46px)}
+#ozet{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:12px;max-width:64ch}
+#ozet li{padding-left:24px;position:relative}
+#ozet li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;background:var(--acc);border-radius:50%}
+#piyasa{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#piyasa:empty{display:none}
+#piyasa>*{background:var(--surf);padding:14px 16px 16px;display:grid;gap:4px;text-align:left;border:0;border-radius:0;min-height:0;font:inherit;color:var(--ink)}
+#piyasa button:hover{background:var(--surf2)}
+#piyasa span{font-size:14px;font-weight:600;color:var(--mut)}
+#piyasa b{font:800 clamp(26px,3vw,38px)/1.05 "Sofia Sans Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#piyasa small{font-size:13px;color:var(--mut)}
+.up{color:var(--up)!important}.dn{color:var(--dn)!important}
+.alt{font:700 18px "Instrument Sans",sans-serif;margin:32px 0 10px}
+#icerik{display:grid;gap:8px}
+#icerik button{display:grid;gap:2px;text-align:left;border-radius:8px;background:var(--surf);padding:12px 16px;line-height:1.4;font-weight:500;color:var(--mut)}
+#icerik b{color:var(--ink);font-size:17px}
+#icerik span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.takvim{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px clamp(24px,3vw,44px)}
+.takvim li{border-top:1px solid var(--line);padding-top:10px}
+.takvim b{display:block;font:800 30px/1.05 "Sofia Sans Condensed","Arial Narrow",sans-serif;color:var(--acc2);margin-bottom:4px}
+.not{font-size:14px;color:var(--mut);margin:28px 0 0;max-width:70ch}
+.not b{color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 clamp(24px,3vw,48px);align-items:start;margin-top:8px}
+.h{border-top:1px solid var(--line)}
+article.h{padding:16px 0 20px}
+summary{list-style:none;cursor:pointer;padding:16px 0;display:block;border-radius:4px}
+summary::-webkit-details-marker{display:none}
+.h h3{font-size:20px;line-height:1.25;margin:0 0 8px;font-weight:700}
+.h summary:hover h3{color:#fff}
+.h p{margin:0 0 8px;max-width:66ch}
+.more{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--acc2);min-height:32px}
+.more::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.h[open] .more::after{transform:rotate(-135deg) translateY(-1px)}
+.kp,.h[open] .ac{display:none}.h[open] .kp{display:inline}
+.det{padding:0 0 20px;color:#ddd3cc}
+.det p{margin:0 0 12px}
+.kay{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.kay a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;color:var(--acc2);background:var(--bg)}
+.kay a:hover{border-color:var(--acc2)}
+.gec{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+
+#grafik{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,2.5vw,28px);margin:14px 0 8px}
+.gh{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end}
+#bAd{margin:0;font-size:15px;font-weight:600;color:var(--mut)}
+#bSon{font:800 clamp(36px,5vw,52px)/1.05 "Sofia Sans Condensed","Arial Narrow",sans-serif;margin:2px 0 6px}
+.chg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--mut)}
+.chg b{font-weight:700}
+.rng{display:flex;gap:6px;flex-wrap:wrap}
+.rng button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cw{margin-top:18px}
+#bSvg{display:block;width:100%;height:clamp(180px,28vw,280px)}
+.cl{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+#bLink{font-size:14px;font-weight:700;text-decoration:none}
+.grp{font:700 18px "Instrument Sans",sans-serif;margin:26px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.tile{display:grid;gap:2px;text-align:left;padding:12px 14px 10px;border-radius:8px;background:var(--surf);border:1px solid var(--line);font:inherit;color:var(--ink);min-height:0}
+.tile[aria-pressed=true]{border-color:var(--acc);background:var(--surf2)}
+.tn{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font:800 26px/1.1 "Sofia Sans Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+.tile small{font-size:13px;font-weight:600}
+.sp{width:100%;height:34px;margin-top:4px}
+.sp path,#bSvg .ln{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.sp.up path,#bSvg.up .ln{stroke:var(--up)}.sp.dn path,#bSvg.dn .ln{stroke:var(--dn)}
+#bSvg .ar{stroke:none;opacity:.14}#bSvg.up .ar{fill:var(--up)}#bSvg.dn .ar{fill:var(--dn)}
+.pyn{font-size:14px;color:var(--mut);margin:14px 0 0}
+#kur{margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="px">
+  <div class="in top">
+    <div>
+      <h1>Günlük bülten</h1>
+      <p class="meta"><b id="tarih">Bugün</b> · <span id="baski">bülten</span><span id="okuma"></span></p>
+    </div>
+    <div class="ctl">
+      <button id="bildirim" class="pri" type="button" hidden>Bildirim al</button>
+      <label for="arsiv" class="vh">Arşivden bülten seç</label>
+      <select id="arsiv"><option>Arşiv</option></select>
+    </div>
+  </div>
+</header>
+
+<nav id="sekmeler" class="px" role="tablist" aria-label="Bülten bölümleri"></nav>
+
+<main id="pager">
+  <section class="panel px" id="p-ozet" data-ad="Özet" role="tabpanel">
+    <div class="in">
+      <div class="lead">
+        <div>
+          <p class="etiket" id="etiket">Manşet</p>
+          <h2 id="manset">Bülten yükleniyor…</h2>
+          <ul id="ozet"></ul>
+        </div>
+        <div id="piyasa" aria-label="Öne çıkan piyasa rakamları"></div>
+      </div>
+      <div id="icB" hidden>
+        <h3 class="alt">Bu bültende</h3>
+        <div id="icerik"></div>
+      </div>
+      <div id="takvimB" hidden>
+        <h3 class="alt">Önümüzdeki tarihler</h3>
+        <ol class="takvim" id="takvim"></ol>
+      </div>
+      <p class="not"><b>Her pazar 20.00 civarında</b> haftanın bülteni ve piyasa grafikleri otomatik güncellenir; önceki haftalar arşivde kalır. Sekmeler arasında parmağınla sağa-sola kaydırarak geçebilirsin. Telefonda tarayıcı menüsündeki <b>Ana ekrana ekle</b> ile uygulama gibi kullanabilirsin; üstteki <b>Bildirim al</b> ile her pazar bülten hazır olunca bildirim gelir (iPhone'da önce ana ekrana eklemek gerekir). Haberler yorum katılmadan, kaynak linkleriyle yazılır; piyasa verisi Yahoo Finance'ten gecikmeli alınır ve yatırım tavsiyesi değildir. <span id="uretim"></span></p>
+      <div class="gec"></div>
+    </div>
+  </section>
+
+  <div id="bolumler"></div>
+
+  <section class="panel px" id="p-piyasalar" data-ad="Piyasalar" role="tabpanel" hidden>
+    <div class="in">
+      <h2>Piyasalar ve fonlar</h2>
+      <p class="pyn" style="margin-top:0">Bir kaleme dokun, grafiği büyüt.</p>
+      <div id="grafik">
+        <div class="gh">
+          <div>
+            <p id="bAd"></p>
+            <p id="bSon"></p>
+            <div class="chg" id="bChg"></div>
+          </div>
+          <div class="rng" role="group" aria-label="Grafik aralığı">
+            <button type="button" id="r3" aria-pressed="true">3 ay</button>
+            <button type="button" id="r12" aria-pressed="false">1 yıl</button>
+          </div>
+        </div>
+        <div class="cw">
+          <svg id="bSvg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Fiyat grafiği"><path class="ar"/><path class="ln"/></svg>
+          <div class="cl"><span id="bBas"></span><span id="bAralik"></span><span id="bBit"></span></div>
+          <div class="cl"><a id="bLink" href="#" target="_blank" rel="noopener">Ayrıntılı grafik ↗</a></div>
+        </div>
+      </div>
+      <div id="gruplar"></div>
+      <p class="pyn" id="pyNot"></p>
+      <div class="gec"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>Array.isArray(v)?v:[];
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const iki=n=>String(n).padStart(2,'0');
+const gunStr=d=>d.getFullYear()+'-'+iki(d.getMonth()+1)+'-'+iki(d.getDate());
+const saatStr=d=>iki(d.getHours())+':'+iki(d.getMinutes());
+const parca=s=>{const p=String(s||'').slice(0,10).split('-').map(Number);return p.length===3&&p[0]?p:null};
+const uzun=s=>{const p=parca(s);if(!p)return String(s||'');const d=new Date(p[0],p[1]-1,p[2]);return p[2]+' '+AY[p[1]-1]+' '+p[0]+', '+GUN[d.getDay()]};
+const kisa=s=>{const p=parca(s);return p?p[2]+' '+AY[p[1]-1].slice(0,3):String(s||'')};
+const BOL=[
+  {id:'turkiye',kisa:'Türkiye',ad:'Türkiye ekonomisi ve dış ilişkiler',n:'6-7',odak:'dış ticaret ve ihracat, yabancı yatırım, enerji anlaşmaları, diplomasinin ekonomik sonuçları, TCMB kararları, kur ve borsa, resmi veri ve düzenlemeler. Resmî Gazete düzenlemelerini tek haberde topla; dış ekonomik ilişkilere (ticaret anlaşmaları, yatırım, enerji, diplomasi) en az 2 haber ayır'},
+  {id:'yz',kisa:'Yapay zekâ',ad:'Yapay zekâ ve teknoloji',n:'6',odak:'yeni yapay zekâ modelleri ve ürünleri, büyük teknoloji şirketlerinin hamleleri, çip ve veri merkezi yatırımları, düzenlemeler; Türkiye\'deki yapay zekâ ve teknoloji gelişmeleri varsa mutlaka ekle. Çin\'e özgü gelişmeleri (Çin şirketleri, Çin\'e çip satışı, ABD-Çin kısıtlamaları) buraya koyma; onlar ayrı "Çin teknolojisi" bölümünde'},
+  {id:'cin',kisa:'Çin',ad:'Çin teknolojisi',n:'4-5',odak:'Çinli yapay zekâ modelleri ve şirketleri (DeepSeek, Alibaba Qwen, Moonshot Kimi, Baidu vb.), çip ve yarı iletken, elektrikli araç ve batarya, Huawei, Tencent, BYD, Xiaomi gibi şirketler, ABD-Çin teknoloji ve ihracat kısıtlamaları. Aynı olayı tek haberde topla, farklı açılardan iki ayrı haber yapma'},
+  {id:'girisim',kisa:'Girişim',ad:'Girişimler ve yatırımlar',n:'4-5',odak:'Türkiye\'deki girişim yatırımları, satın almalar ve halka arzlar; dünyada öne çıkan girişim yatırım turları (özellikle yapay zekâ), girişimcileri ilgilendiren teşvik, hibe ve düzenlemeler'},
+  {id:'dunya',kisa:'Dünya',ad:'Dünya',n:'4-5',odak:'piyasaları ve Türkiye\'yi etkileyebilecek jeopolitik ve ekonomik olaylar, büyük merkez bankaları'}
+];
+const bilgi=s=>BOL.find(x=>x.id===s.id)||{};
+const adOf=s=>s.ad||bilgi(s).ad||'Bölüm';
+const kisaOf=s=>bilgi(s).kisa||String(s.ad||'Bölüm').split(' ')[0];
+const idOf=s=>String(s&&s.id||'').toLowerCase().replace(/[^a-z0-9-]/g,'')||'bolum';
+const sayi=v=>{if(typeof v!=='number'||!isFinite(v))return '–';const a=Math.abs(v);return v.toLocaleString('tr-TR',{minimumFractionDigits:a<1000?2:0,maximumFractionDigits:a<1000?2:(a<100000?1:0)})};
+const yuzde=v=>typeof v!=='number'?'':(v>0?'+':v<0?'−':'')+'%'+Math.abs(v).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const yon=v=>v>0?'up':v<0?'dn':'';
+const kelime=s=>String(s||'').split(/\s+/).filter(Boolean).length;
+const alan=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'Kaynak'}};
+const azal=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pager=$('#pager'),sekmeler=$('#sekmeler');
+
+let db=null,docs=[],secId=null,acikId=null,yerel=null,ac=null,tik=null,PY=null,secKod='XU100.IS',aralik='g',paneller=[],aktif=0;
+$('#tarih').textContent=uzun(gunStr(new Date()));
+
+/* Sekmeler ve kaydırma */
+function sekmeKur(){
+  paneller=[...pager.querySelectorAll('.panel')].filter(p=>!p.hidden);
+  if(aktif>=paneller.length)aktif=0;
+  sekmeler.innerHTML=paneller.map((p,i)=>`<button type="button" role="tab" aria-controls="${p.id}" aria-selected="${i===aktif}" tabindex="${i===aktif?0:-1}">${esc(p.dataset.ad)}</button>`).join('');
+  paneller.forEach((p,i)=>{
+    const g=p.querySelector('.gec');if(!g)return;
+    const o=paneller[i-1],s=paneller[i+1];
+    g.innerHTML=(o?`<button type="button" data-git="${i-1}">← ${esc(o.dataset.ad)}</button>`:'<span></span>')+(s?`<button type="button" class="pri" data-git="${i+1}">${esc(s.dataset.ad)} →</button>`:'');
+  });
+}
+function isaretle(i){
+  aktif=i;
+  [...sekmeler.children].forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+  const b=sekmeler.children[i];
+  if(b)sekmeler.scrollTo({left:b.offsetLeft-(sekmeler.clientWidth-b.offsetWidth)/2,behavior:azal?'auto':'smooth'});
+}
+function git(i,yumusak){
+  if(!paneller.length)return;
+  i=Math.max(0,Math.min(paneller.length-1,i));
+  pager.scrollTo({left:i*pager.clientWidth,behavior:yumusak&&!azal?'smooth':'auto'});
+  isaretle(i);
+}
+const panelNo=id=>paneller.findIndex(p=>p.id===id);
+let raf=0;
+pager.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const i=Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth));if(i!==aktif)isaretle(i)})});
+sekmeler.addEventListener('click',e=>{const b=e.target.closest('button');if(b)git([...sekmeler.children].indexOf(b),true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-git]');if(b)git(+b.dataset.git,true)});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+  if(e.key==='ArrowRight'){git(aktif+1,true);e.preventDefault()}
+  else if(e.key==='ArrowLeft'){git(aktif-1,true);e.preventDefault()}
+});
+const boyutGozcu=new ResizeObserver(()=>pager.scrollTo({left:aktif*pager.clientWidth}));
+boyutGozcu.observe(pager);
+
+function durum(msg,calis){
+  $('#durum').hidden=!msg;
+  $('#dmsg').textContent=msg||'';
+  $('#nokta').hidden=!calis;
+  $('#iptal').hidden=!calis;
+}
+
+/* Haberler */
+function kaynaklar(h){
+  const k=arr(h.kaynaklar).filter(x=>x&&x.url);
+  if(!k.length&&h.url)k.push({ad:h.kaynak,url:h.url});
+  return k.filter(x=>/^https:\/\//i.test(String(x.url)));
+}
+const detay=h=>(Array.isArray(h.detay)?h.detay:String(h.detay||'').split(/\n\s*\n/)).map(x=>String(x).trim()).filter(Boolean);
+
+function haberHTML(h){
+  const ks=kaynaklar(h),ds=detay(h);
+  const kl=ks.length?`<ul class="kay">${ks.map(k=>`<li><a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.ad||alan(k.url))} ↗</a></li>`).join('')}</ul>`:'';
+  const ust=`<h3>${esc(h.baslik)}</h3><p>${esc(h.ozet)}</p>`;
+  if(!ds.length)return `<article class="h">${ust}${kl}</article>`;
+  return `<details class="h"><summary>${ust}<span class="more"><span class="ac">Ayrıntılar${ks.length?' ve '+ks.length+' kaynak':''}</span><span class="kp">Kapat</span></span></summary><div class="det">${ds.map(p=>`<p>${esc(p)}</p>`).join('')}${kl}</div></details>`;
+}
+
+function okuma(b){
+  let o=kelime(b.manset)+arr(b.ozet).reduce((t,x)=>t+kelime(x),0),d=0;
+  for(const s of arr(b.bolumler))for(const h of arr(s.haberler)){o+=kelime(h.baslik)+kelime(h.ozet);d+=detay(h).reduce((t,x)=>t+kelime(x),0)}
+  const a=Math.max(1,Math.round(o/200)),t=Math.max(1,Math.round((o+d)/200));
+  return t>a?` · özetler ~${a} dk, ayrıntılarla ~${t} dk`:` · okuma ~${a} dk`;
+}
+
+const bul=kod=>{for(const g of arr(PY&&PY.gruplar))for(const k of arr(g.kalemler))if(k.kod===kod)return k;return null};
+const degisim=k=>typeof k.w1==='number'?[k.w1,'1 hafta']:[k.d1,'1 gün'];
+
+function serit(b){
+  const el=$('#piyasa');
+  if(PY){
+    const ks=['XU100.IS','USDTRY=X','GRAM','^NDX'].map(bul).filter(Boolean);
+    el.innerHTML=ks.map(k=>{const [x,l]=degisim(k);return `<button type="button" data-kod="${esc(k.kod)}"><span>${esc(String(k.ad).replace(' (hesaplanan)',''))}</span><b>${esc(sayi(k.son))}</b><small><span class="${yon(x)}">${esc(yuzde(x))}</span> ${l} · ${esc(kisa(k.tarih))}</small></button>`}).join('');
+  }else el.innerHTML=arr(b&&b.piyasa).map(p=>`<div><span>${esc(p.ad)}</span><b>${esc(p.deger)}</b><small>${esc(p.not)}</small></div>`).join('');
+}
+
+function bos(msg){
+  acikId=null;
+  $('#manset').textContent=msg;
+  $('#etiket').textContent='Bülten';
+  for(const id of ['#ozet','#bolumler','#takvim','#icerik'])$(id).innerHTML='';
+  $('#okuma').textContent='';
+  $('#takvimB').hidden=true;$('#icB').hidden=true;
+  serit(null);sekmeKur();git(0);
+}
+
+function goster(b,id){
+  if(!b)return;
+  acikId=id;
+  $('#tarih').textContent=uzun(b.tarih);
+  $('#baski').textContent=(b.baski||'Günlük')+' bülteni · '+(b.saat||'');
+  $('#okuma').textContent=okuma(b);
+  $('#etiket').textContent=b.baski==='Haftalık'?'Haftanın manşeti':'Manşet';
+  $('#manset').textContent=b.manset||'Bugünün öne çıkanları';
+  $('#ozet').innerHTML=arr(b.ozet).map(x=>`<li>${esc(x)}</li>`).join('');
+  serit(b);
+  const bl=arr(b.bolumler),tk=arr(b.takvim);
+  $('#bolumler').innerHTML=bl.map(s=>{
+    const hs=arr(s.haberler);
+    return `<section class="panel px" id="p-${idOf(s)}" data-ad="${esc(kisaOf(s))}" role="tabpanel"><div class="in"><h2>${esc(adOf(s))}<span class="say">${hs.length} haber</span></h2><div class="grid">${hs.map(haberHTML).join('')}</div><div class="gec"></div></div></section>`;
+  }).join('');
+  $('#icerik').innerHTML=bl.map((s,i)=>{const hs=arr(s.haberler);return `<button type="button" data-git="${i+1}"><b>${esc(adOf(s))} · ${hs.length} haber</b><span>${esc(hs[0]?hs[0].baslik:'')}</span></button>`}).join('');
+  $('#icB').hidden=!bl.length;
+  $('#takvim').innerHTML=tk.map(t=>`<li><b>${esc(t.tarih)}</b><span>${esc(t.olay)}</span></li>`).join('');
+  $('#takvimB').hidden=!tk.length;
+  $('#uretim').textContent='Bu bülten: '+uzun(b.tarih)+', '+(b.saat||'')+(b.uretim?' · '+b.uretim:'')+'.';
+  sekmeKur();
+  pager.querySelectorAll('.panel').forEach(p=>{p.scrollTop=0});
+  git(0);
+}
+
+function liste(){
+  const all=(yerel?[yerel]:[]).concat(docs);
+  $('#arsiv').innerHTML=all.length?all.map(d=>`<option value="${esc(d.id)}"${d.id===secId?' selected':''}>${esc(kisa(d.tarih)+' · '+(d.baski||'')+' '+(d.saat||''))}</option>`).join(''):'<option>Arşiv boş</option>';
+}
+const secili=()=>(yerel&&secId===yerel.id)?yerel:docs.find(d=>d.id===secId);
+$('#arsiv').addEventListener('change',e=>bultenAc(e.target.value));
+
+/* Piyasalar */
+function yol(v,w,h,p){
+  const a=arr(v).filter(n=>typeof n==='number'&&isFinite(n));
+  if(a.length<2)return '';
+  const mn=Math.min(...a),mx=Math.max(...a),r=mx-mn||1;
+  return a.map((n,i)=>(i?'L':'M')+(i*w/(a.length-1)).toFixed(2)+' '+(p+(h-2*p)*(1-(n-mn)/r)).toFixed(2)).join(' ');
+}
+const spark=v=>{const a=arr(v);const c=a.length>1?yon(a[a.length-1]-a[0]):'';return `<svg class="sp ${c}" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="${yol(a,100,34,3)}"/></svg>`};
+
+function buyuk(){
+  const k=bul(secKod)||bul('XU100.IS');
+  if(!k)return;
+  const v=arr(aralik==='g'?k.g:k.h),a=v.filter(n=>typeof n==='number');
+  const d=yol(v,100,100,6),svg=$('#bSvg');
+  svg.setAttribute('class',a.length>1?yon(a[a.length-1]-a[0]):'');
+  svg.querySelector('.ln').setAttribute('d',d);
+  svg.querySelector('.ar').setAttribute('d',d?d+' L100 100 L0 100 Z':'');
+  svg.setAttribute('aria-label',k.ad+' fiyat grafiği, '+(aralik==='g'?'3 ay':'1 yıl'));
+  $('#bAd').textContent=k.ad+' · '+(k.birim||'');
+  $('#bSon').textContent=sayi(k.son);
+  $('#bChg').innerHTML=[['1 gün',k.d1],['1 hafta',k.w1],['1 ay',k.m1],['1 yıl',k.y1]].filter(x=>typeof x[1]==='number').map(([l,x])=>`<span>${l} <b class="${yon(x)}">${esc(yuzde(x))}</b></span>`).join('');
+  const bas=aralik==='g'?k.g0:k.h0;
+  $('#bBas').textContent=kisa(bas)+(String(bas).slice(0,4)!==String(k.tarih).slice(0,4)?' '+String(bas).slice(0,4):'');
+  $('#bBit').textContent=kisa(k.tarih);
+  $('#bAralik').textContent=a.length?'en düşük '+sayi(Math.min(...a))+' · en yüksek '+sayi(Math.max(...a)):'';
+  const l=$('#bLink');
+  if(k.link&&/^https:\/\//.test(k.link)){l.href=k.link;l.hidden=false}else l.hidden=true;
+  $('#r3').setAttribute('aria-pressed',aralik==='g');
+  $('#r12').setAttribute('aria-pressed',aralik==='h');
+}
+
+function piyasalar(){
+  if(!PY)return;
+  $('#p-piyasalar').hidden=false;
+  $('#gruplar').innerHTML=arr(PY.gruplar).map(g=>`<h3 class="grp">${esc(g.ad)}</h3><div class="tiles">${arr(g.kalemler).map(k=>`<button type="button" class="tile" data-kod="${esc(k.kod)}" aria-pressed="${k.kod===secKod}"><span class="tn">${esc(k.ad)}</span><b>${esc(sayi(k.son))}</b><small class="${yon(degisim(k)[0])}">${esc(yuzde(degisim(k)[0]))} <span class="tn">${degisim(k)[1]}</span></small>${spark(k.g)}</button>`).join('')}</div>`).join('');
+  $('#pyNot').textContent='Son veri: '+uzun(PY.guncelleme)+' '+String(PY.guncelleme||'').slice(11)+' · '+(PY.kaynak||'')+'. Bilgi amaçlıdır, yatırım tavsiyesi değildir.';
+  buyuk();
+}
+function sec(kod){
+  if(!bul(kod))return;
+  secKod=kod;
+  document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.kod===kod));
+  buyuk();
+  const p=$('#p-piyasalar');
+  p.scrollTo({top:Math.max(0,$('#grafik').offsetTop-12),behavior:azal?'auto':'smooth'});
+}
+$('#gruplar').addEventListener('click',e=>{const t=e.target.closest('[data-kod]');if(t)sec(t.dataset.kod)});
+$('#piyasa').addEventListener('click',e=>{const t=e.target.closest('[data-kod]');if(!t)return;git(panelNo('p-piyasalar'),true);sec(t.dataset.kod)});
+$('#r3').addEventListener('click',()=>{aralik='g';buyuk()});
+$('#r12').addEventListener('click',()=>{aralik='h';buyuk()});
+
+fetch('veri/piyasa.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!Array.isArray(j.gruplar)||!j.gruplar.length)return;
+  PY=j;piyasalar();serit(secili());
+  const i=aktif;sekmeKur();git(i);
+}).catch(()=>{});
+
+/* Arşiv: site verisi */
+const onbellek={};
+const al=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+async function bultenAc(id){
+  secId=id;liste();
+  try{
+    if(!onbellek[id])onbellek[id]=await al('veri/bultenler/'+encodeURIComponent(id)+'.json');
+    if(secId===id)goster(onbellek[id],id);
+  }catch(e){bos('Bülten yüklenemedi. Sayfayı yenilemeyi dene.')}
+}
+sekmeKur();
+al('veri/liste.json').then(l=>{
+  docs=arr(l).filter(x=>x&&x.id);
+  if(!docs.length){bos('İlk bülten pazar akşamı 20.00 civarında yayımlanacak.');liste();return}
+  bultenAc(docs[0].id);
+}).catch(()=>bos('Bülten listesi yüklenemedi. Sayfayı yenilemeyi dene.'));
+
+/* Bildirimler (OneSignal) */
+const OS_APP_ID="";
+(()=>{
+  const btn=$('#bildirim');
+  if(!/^[0-9a-f-]{36}$/i.test(OS_APP_ID))return;
+  const taban=location.pathname.replace(/[^/]*$/,'')||'/';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  const s=document.createElement('script');
+  s.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';s.defer=true;
+  document.head.appendChild(s);
+  window.OneSignalDeferred.push(async function(OneSignal){
+    try{await OneSignal.init({appId:OS_APP_ID,serviceWorkerPath:taban.slice(1)+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:taban}})}
+    catch(e){return}
+    const yaz=()=>{
+      btn.hidden=false;
+      if(!OneSignal.Notifications.isPushSupported()){btn.disabled=true;btn.className='';btn.textContent=ios?'Bildirim için önce ana ekrana ekle':'Bu tarayıcı bildirim desteklemiyor';return}
+      const acik=OneSignal.User.PushSubscription.optedIn;
+      btn.disabled=false;
+      btn.className=acik?'':'pri';
+      btn.textContent=acik?'Bildirimler açık · kapat':'Bildirim al';
+    };
+    yaz();
+    OneSignal.User.PushSubscription.addEventListener('change',yaz);
+    btn.addEventListener('click',async()=>{
+      try{
+        if(OneSignal.User.PushSubscription.optedIn)await OneSignal.User.PushSubscription.optOut();
+        else await OneSignal.User.PushSubscription.optIn();
+      }catch(e){}
+      yaz();
+    });
+  });
+})();
+}
+</script>
+</body>
+</html>
