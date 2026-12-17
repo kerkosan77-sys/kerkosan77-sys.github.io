@@ -129,6 +129,26 @@ summary::-webkit-details-marker{display:none}
 #bSvg .ar{stroke:none;opacity:.14}#bSvg.up .ar{fill:var(--up)}#bSvg.dn .ar{fill:var(--dn)}
 .pyn{font-size:14px;color:var(--mut);margin:14px 0 0}
 #kur{margin-top:16px}
+.hb{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end}
+#hSec p{max-width:64ch}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#hAra{font:16px "Instrument Sans",system-ui,sans-serif;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;flex:1 1 200px}
+#hSonuc{display:grid;gap:6px;max-width:520px}
+#hSonuc button{text-align:left;border-radius:8px;background:var(--surf);font-weight:500;line-height:1.3;padding:10px 16px}
+#hBugun{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:16px 0 8px}
+#hBugun:empty{display:none}
+#hBugun svg{width:80px;height:80px;flex:none}
+#hBugun b{display:block;font:800 56px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif}
+#hBugun p{margin:4px 0 0;color:var(--mut);font-size:15px}
+#hGunler{list-style:none;margin:0;padding:0;max-width:760px}
+#hGunler li{display:grid;grid-template-columns:minmax(0,6.2em) 34px 2.8em 2.3em minmax(36px,1fr) 2.3em;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#hGunler svg{width:34px;height:34px}
+.hg b{display:block;font-weight:600}
+.hg small{display:block;color:var(--mut);font-size:13px;line-height:1.25}
+.hy{font-size:14px;color:var(--mut);text-align:right}.hy.cok{color:#6fb7ff;font-weight:700}
+.hd{text-align:right;color:var(--mut)}.hd.hu{color:var(--ink);font-weight:700;text-align:left}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--line)}
+.bar span{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#6fb7ff,#ffb35c)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -170,6 +190,26 @@ summary::-webkit-details-marker{display:none}
         <ol class="takvim" id="takvim"></ol>
       </div>
       <p class="not"><b>Her pazar 20.00 civarında</b> haftanın bülteni ve piyasa grafikleri otomatik güncellenir; önceki haftalar arşivde kalır. Sekmeler arasında parmağınla sağa-sola kaydırarak geçebilirsin. Telefonda tarayıcı menüsündeki <b>Ana ekrana ekle</b> ile uygulama gibi kullanabilirsin; üstteki <b>Bildirim al</b> ile her pazar bülten hazır olunca bildirim gelir (iPhone'da önce ana ekrana eklemek gerekir). Haberler yorum katılmadan, kaynak linkleriyle yazılır; piyasa verisi Yahoo Finance'ten gecikmeli alınır ve yatırım tavsiyesi değildir. <span id="uretim"></span></p>
+      <div class="gec"></div>
+    </div>
+  </section>
+
+  <section class="panel px" id="p-hava" data-ad="Hava" role="tabpanel">
+    <div class="in">
+      <div class="hb">
+        <div><h2>Hava durumu</h2><p class="pyn" id="hYer" style="margin-top:4px"></p></div>
+        <button type="button" id="hDegis" hidden>Konumu değiştir</button>
+      </div>
+      <div id="hSec" hidden>
+        <p>Bölgenin bu haftaki hava durumunu görmek için konum seç. Konumun yalnızca bu cihazda saklanır; hava durumu için yaklaşık 10 km’lik bölge bilgisi kullanılır.</p>
+        <div class="hrow"><button type="button" class="pri" id="hKonum">Yaklaşık konumumu kullan</button></div>
+        <form id="hForm" class="hrow"><label for="hAra" class="vh">Şehir ya da ilçe</label><input id="hAra" type="search" placeholder="Şehir ya da ilçe yaz" autocomplete="off" enterkeyhint="search"><button type="submit">Ara</button></form>
+        <div id="hSonuc"></div>
+        <p class="pyn" id="hMsg" role="status"></p>
+      </div>
+      <div id="hBugun"></div>
+      <ol id="hGunler"></ol>
+      <p class="pyn" id="hNot"></p>
       <div class="gec"></div>
     </div>
   </section>
@@ -267,7 +307,11 @@ const panelNo=id=>paneller.findIndex(p=>p.id===id);
 let raf=0;
 pager.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const i=Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth));if(i!==aktif)isaretle(i)})});
 sekmeler.addEventListener('click',e=>{const b=e.target.closest('button');if(b)git([...sekmeler.children].indexOf(b),true)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-git]');if(b)git(+b.dataset.git,true)});
+document.addEventListener('click',e=>{
+  const h=e.target.closest('[data-hedef]');
+  if(h){const i=panelNo(h.dataset.hedef);if(i>=0)git(i,true);return}
+  const b=e.target.closest('[data-git]');if(b)git(+b.dataset.git,true);
+});
 document.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,select,textarea'))return;
   if(e.key==='ArrowRight'){git(aktif+1,true);e.preventDefault()}
@@ -342,7 +386,7 @@ function goster(b,id){
     const hs=arr(s.haberler);
     return `<section class="panel px" id="p-${idOf(s)}" data-ad="${esc(kisaOf(s))}" role="tabpanel"><div class="in"><h2>${esc(adOf(s))}<span class="say">${hs.length} haber</span></h2><div class="grid">${hs.map(haberHTML).join('')}</div><div class="gec"></div></div></section>`;
   }).join('');
-  $('#icerik').innerHTML=bl.map((s,i)=>{const hs=arr(s.haberler);return `<button type="button" data-git="${i+1}"><b>${esc(adOf(s))} · ${hs.length} haber</b><span>${esc(hs[0]?hs[0].baslik:'')}</span></button>`}).join('');
+  $('#icerik').innerHTML=bl.map(s=>{const hs=arr(s.haberler);return `<button type="button" data-hedef="p-${idOf(s)}"><b>${esc(adOf(s))} · ${hs.length} haber</b><span>${esc(hs[0]?hs[0].baslik:'')}</span></button>`}).join('');
   $('#icB').hidden=!bl.length;
   $('#takvim').innerHTML=tk.map(t=>`<li><b>${esc(t.tarih)}</b><span>${esc(t.olay)}</span></li>`).join('');
   $('#takvimB').hidden=!tk.length;
@@ -494,6 +538,93 @@ const OS_APP_ID="e90b2e40-aeb8-40e3-9712-fcd90ee54a62";
       else yaz('İzin verilmedi. İzin sorusu görünmediyse adres çubuğundaki zil ya da kilit simgesine dokunup bildirimlere izin ver.');
     });
   });
+})();
+
+/* Hava durumu (Open-Meteo, yaklaşık konum) */
+(()=>{
+  const ANAHTAR='hb-konum';
+  const GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const KOD={0:['Açık','gunes'],1:['Az bulutlu','gunesbulut'],2:['Parçalı bulutlu','gunesbulut'],3:['Kapalı','bulut'],45:['Sisli','sis'],48:['Kırağılı sis','sis'],51:['Hafif çisenti','yagmur'],53:['Çisenti','yagmur'],55:['Yoğun çisenti','yagmur'],56:['Donan çisenti','yagmur'],57:['Donan çisenti','yagmur'],61:['Hafif yağmur','yagmur'],63:['Yağmurlu','yagmur'],65:['Şiddetli yağmur','yagmur'],66:['Donan yağmur','yagmur'],67:['Donan yağmur','yagmur'],71:['Hafif kar','kar'],73:['Karlı','kar'],75:['Yoğun kar','kar'],77:['Kar taneleri','kar'],80:['Hafif sağanak','yagmur'],81:['Sağanak','yagmur'],82:['Şiddetli sağanak','yagmur'],85:['Kar sağanağı','kar'],86:['Yoğun kar sağanağı','kar'],95:['Gök gürültülü fırtına','firtina'],96:['Dolulu fırtına','firtina'],99:['Dolulu fırtına','firtina']};
+  const bulut=r=>'<path d="M14 36h21a8 8 0 0 0 0-16 11 11 0 0 0-21-2 8 8 0 0 0 0 18z" fill="'+r+'"/>';
+  const SVG={
+    gunes:'<circle cx="24" cy="24" r="9" fill="#ffc24b"/><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5" stroke="#ffc24b" stroke-width="3" stroke-linecap="round"/>',
+    gunesbulut:'<circle cx="14" cy="12" r="6" fill="#ffc24b"/><path d="M14 2v3M2 12h3M5.5 3.5l2 2M22.5 3.5l-2 2" stroke="#ffc24b" stroke-width="2.5" stroke-linecap="round"/>'+bulut('#d9d1cb'),
+    bulut:bulut('#cfc6c1'),
+    sis:'<path d="M8 18h32M12 25h26M8 32h30" stroke="#cfc6c1" stroke-width="3.5" stroke-linecap="round"/>',
+    yagmur:bulut('#a99d96')+'<path d="M17 40l-2 4M25 40l-2 4M33 40l-2 4" stroke="#6fb7ff" stroke-width="3" stroke-linecap="round"/>',
+    kar:bulut('#cfc6c1')+'<g fill="#e8f2ff"><circle cx="16" cy="42" r="2"/><circle cx="24" cy="44" r="2"/><circle cx="32" cy="42" r="2"/></g>',
+    firtina:bulut('#8c827c')+'<path d="M25 30l-6 9h5l-3 7 9-11h-5l3-5z" fill="#ff9470"/>'
+  };
+  const el=id=>document.getElementById(id);
+  const ikon=t=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+(SVG[t]||SVG.bulut)+'</svg>';
+  const derece=v=>typeof v==='number'&&isFinite(v)?Math.round(v)+'°':'–';
+  const yuvarla=v=>Math.round(v*10)/10;
+  let yer=null;
+  try{const k=JSON.parse(localStorage.getItem(ANAHTAR)||'null');if(k&&isFinite(k.lat)&&isFinite(k.lon))yer=k}catch(e){}
+  const kaydet=y=>{yer=y;try{localStorage.setItem(ANAHTAR,JSON.stringify(y))}catch(e){}};
+  function secim(m){
+    el('hSec').hidden=false;el('hDegis').hidden=true;el('hMsg').textContent=m||'';
+    if(!yer){el('hYer').textContent='Konum seçilmedi';el('hBugun').innerHTML='';el('hGunler').innerHTML='';el('hNot').textContent=''}
+  }
+  function ciz(d){
+    const c=d.current||{},g=d.daily||{},t=arr(g.time),mx=arr(g.temperature_2m_max),mn=arr(g.temperature_2m_min);
+    if(!t.length){el('hNot').textContent='Hava durumu verisi gelmedi.';return}
+    const k=KOD[c.weather_code]||['','bulut'];
+    el('hBugun').innerHTML=ikon(k[1])+'<div><b>'+esc(derece(c.temperature_2m))+'</b><p>'+esc(k[0])+' · hissedilen '+esc(derece(c.apparent_temperature))+'</p><p>Nem %'+esc(Math.round(c.relative_humidity_2m||0))+' · rüzgâr '+esc(Math.round(c.wind_speed_10m||0))+' km/sa</p></div>';
+    const sayilar=a=>a.filter(n=>typeof n==='number'&&isFinite(n));
+    const alt=Math.min(...sayilar(mn)),ust=Math.max(...sayilar(mx)),ar=(ust-alt)||1;
+    el('hGunler').innerHTML=t.map((s,i)=>{
+      const p=parca(s),gun=i===0?'Bugün':i===1?'Yarın':(p?GUN[new Date(p[0],p[1]-1,p[2]).getDay()]:s);
+      const kk=KOD[arr(g.weather_code)[i]]||['','bulut'],ya=arr(g.precipitation_probability_max)[i];
+      const a=typeof mn[i]==='number'?mn[i]:alt,b=typeof mx[i]==='number'?mx[i]:a;
+      const sol=((a-alt)/ar*100).toFixed(1),gen=Math.max(4,(b-a)/ar*100).toFixed(1);
+      return '<li><span class="hg"><b>'+esc(gun)+'</b><small>'+esc(kk[0])+'</small></span>'+ikon(kk[1])+'<span class="hy'+(ya>=40?' cok':'')+'">'+(typeof ya==='number'?'%'+esc(ya):'')+'</span><span class="hd">'+esc(derece(mn[i]))+'</span><span class="bar"><span style="left:'+sol+'%;width:'+gen+'%"></span></span><span class="hd hu">'+esc(derece(mx[i]))+'</span></li>';
+    }).join('');
+    el('hNot').textContent='Yüzdeler yağış olasılığı. Veri: Open-Meteo. Konumun yalnızca bu cihazda saklanır.';
+  }
+  async function yukle(){
+    if(!yer){secim();return}
+    el('hSec').hidden=true;el('hDegis').hidden=false;
+    el('hYer').textContent=yer.ad+' · yaklaşık konum';
+    el('hNot').textContent='Yükleniyor…';
+    try{
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+yer.lat+'&longitude='+yer.lon+'&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7');
+      if(!r.ok)throw new Error(r.status);
+      ciz(await r.json());
+    }catch(e){el('hNot').textContent='Hava durumu şu an alınamadı. Biraz sonra tekrar dene.'}
+  }
+  el('hKonum').addEventListener('click',()=>{
+    if(!navigator.geolocation){secim('Bu tarayıcı konum vermiyor; şehir adıyla arayabilirsin.');return}
+    el('hMsg').textContent='Konum isteniyor… Telefon sorarsa “Yaklaşık” seçeneğini seçebilirsin.';
+    navigator.geolocation.getCurrentPosition(async p=>{
+      const lat=yuvarla(p.coords.latitude),lon=yuvarla(p.coords.longitude);
+      let ad='Bulunduğun bölge';
+      try{const j=await (await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=tr')).json();ad=[j.city||j.locality,j.principalSubdivision].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ')||ad}catch(e){}
+      kaydet({ad:String(ad),lat,lon});yukle();
+    },e=>secim(e&&e.code===1?'Konum izni verilmedi. Şehir adıyla arayabilirsin.':'Konum alınamadı. Şehir adıyla aramayı dene.'),{enableHighAccuracy:false,timeout:15000,maximumAge:3600000});
+  });
+  el('hForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const q=el('hAra').value.trim();
+    if(q.length<2){el('hMsg').textContent='En az iki harf yaz.';return}
+    el('hMsg').textContent='Aranıyor…';el('hSonuc').innerHTML='';
+    try{
+      const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=10&language=tr&format=json')).json();
+      const gor=new Set();
+      const s=arr(j.results).filter(x=>{const k=[x.name,x.admin1,x.admin2].join('|');if(gor.has(k))return false;gor.add(k);return true}).slice(0,8);
+      if(!s.length){el('hMsg').textContent='Sonuç bulunamadı. Başka bir yazım dene.';return}
+      el('hMsg').textContent='Birini seç:';
+      el('hSonuc').innerHTML=s.map((x,i)=>'<button type="button" data-i="'+i+'">'+esc([x.name,x.admin2,x.admin1,x.country_code==='TR'?'':x.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', '))+'</button>').join('');
+      el('hSonuc').onclick=ev=>{
+        const b=ev.target.closest('[data-i]');if(!b)return;
+        const x=s[+b.dataset.i];
+        kaydet({ad:[x.name,x.admin1].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', '),lat:yuvarla(x.latitude),lon:yuvarla(x.longitude)});
+        el('hSonuc').innerHTML='';el('hAra').value='';el('hMsg').textContent='';yukle();
+      };
+    }catch(err){el('hMsg').textContent='Arama yapılamadı. Bağlantını kontrol et.'}
+  });
+  el('hDegis').addEventListener('click',()=>secim());
+  yukle();
 })();
 }
 </script>
