@@ -102,6 +102,16 @@ summary::-webkit-details-marker{display:none}
 .kay{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .kay a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;color:var(--acc2);background:var(--bg)}
 .kay a:hover{border-color:var(--acc2)}
+.etk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.etk span{font-size:13px;font-weight:600;padding:1px 10px;border-radius:999px;background:var(--surf2);color:var(--mut);line-height:1.7}
+.etk .s1{background:#3a2219;color:var(--acc2)}
+.gozet{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:2px 18px 14px;margin:14px 0 10px;max-width:640px}
+.gozet .alt{margin:14px 0 10px}
+.gbar{display:grid;gap:8px}
+.gbar div{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 1.6em;gap:10px;align-items:center;font-size:15px}
+.gb{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.gb span{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--acc)}
+.gbar b{text-align:right}
 .gec{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
 
 #grafik{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,2.5vw,28px);margin:14px 0 8px}
@@ -260,9 +270,10 @@ const uzun=s=>{const p=parca(s);if(!p)return String(s||'');const d=new Date(p[0]
 const kisa=s=>{const p=parca(s);return p?p[2]+' '+AY[p[1]-1].slice(0,3):String(s||'')};
 const BOL=[
   {id:'turkiye',kisa:'Türkiye',ad:'Türkiye ekonomisi ve dış ilişkiler',n:'6-7',odak:'dış ticaret ve ihracat, yabancı yatırım, enerji anlaşmaları, diplomasinin ekonomik sonuçları, TCMB kararları, kur ve borsa, resmi veri ve düzenlemeler. Resmî Gazete düzenlemelerini tek haberde topla; dış ekonomik ilişkilere (ticaret anlaşmaları, yatırım, enerji, diplomasi) en az 2 haber ayır'},
-  {id:'yz',kisa:'Yapay zekâ',ad:'Yapay zekâ ve teknoloji',n:'6',odak:'yeni yapay zekâ modelleri ve ürünleri, büyük teknoloji şirketlerinin hamleleri, çip ve veri merkezi yatırımları, düzenlemeler; Türkiye\'deki yapay zekâ ve teknoloji gelişmeleri varsa mutlaka ekle. Çin\'e özgü gelişmeleri (Çin şirketleri, Çin\'e çip satışı, ABD-Çin kısıtlamaları) buraya koyma; onlar ayrı "Çin teknolojisi" bölümünde'},
+  {id:'yz',kisa:'Yapay zekâ',ad:'Yapay zekâ ve teknoloji',n:'6-7',odak:'yeni yapay zekâ modelleri ve ürünleri, büyük teknoloji şirketlerinin hamleleri, çip ve veri merkezi yatırımları, düzenlemeler; Türkiye\'deki yapay zekâ ve teknoloji gelişmeleri varsa mutlaka ekle. Webtekno\'nun (webtekno.com ve YouTube kanalı) bu haftaki içeriklerini de tara ve niş, ilginç teknolojilerden (yeni cihazlar, bilimsel buluşlar, sıra dışı ürünler) 1-2 tanesini ekle; asıl kaynağıyla doğrula. Çin\'e özgü gelişmeleri (Çin şirketleri, Çin\'e çip satışı, ABD-Çin kısıtlamaları) buraya koyma; onlar ayrı "Çin teknolojisi" bölümünde'},
   {id:'cin',kisa:'Çin',ad:'Çin teknolojisi',n:'4-5',odak:'Çinli yapay zekâ modelleri ve şirketleri (DeepSeek, Alibaba Qwen, Moonshot Kimi, Baidu vb.), çip ve yarı iletken, elektrikli araç ve batarya, Huawei, Tencent, BYD, Xiaomi gibi şirketler, ABD-Çin teknoloji ve ihracat kısıtlamaları. Aynı olayı tek haberde topla, farklı açılardan iki ayrı haber yapma'},
-  {id:'girisim',kisa:'Girişim',ad:'Girişimler ve yatırımlar',n:'4-5',odak:'Türkiye\'deki girişim yatırımları, satın almalar ve halka arzlar; dünyada öne çıkan girişim yatırım turları (özellikle yapay zekâ), girişimcileri ilgilendiren teşvik, hibe ve düzenlemeler'},
+  {id:'girisim',kisa:'Girişim',ad:'Girişimler ve yatırımlar',n:'6-8',odak:'haftanın girişim haberleri: yatırım turları, yeni kurulan ya da yeni ürün çıkaran girişimler, satın almalar ve halka arzlar, girişimcileri ilgilendiren teşvik ve hibeler. Farklı sektörlerden (yapay zekâ, sağlık, fintek, enerji, tarım ve gıda, savunma, e-ticaret vb.) çeşitli örnekler seç; Türkiye\'den en az 2 haber (varsa). Webrazzi, egirişim, Startups.watch, TechCrunch gibi kaynakları tara'},
+  {id:'tarim',kisa:'Topraksız tarım',ad:'Topraksız tarım',n:'3-5',gun:30,odak:'topraksız tarım (hidroponik, aeroponik, akuaponik), dikey tarım ve kontrollü ortam tarımı: Türkiye\'deki üretim, yatırım ve girişimler, devlet destekleri ve hibeler, yeni teknolojiler, dünyadaki önemli şirket ve pazar gelişmeleri. Bu alanda haftalık haber az olduğundan son 30 güne bak ve her haberin özetinde tarihini belirt'},
   {id:'dunya',kisa:'Dünya',ad:'Dünya',n:'4-5',odak:'piyasaları ve Türkiye\'yi etkileyebilecek jeopolitik ve ekonomik olaylar, büyük merkez bankaları'}
 ];
 const bilgi=s=>BOL.find(x=>x.id===s.id)||{};
@@ -335,10 +346,21 @@ function kaynaklar(h){
 }
 const detay=h=>(Array.isArray(h.detay)?h.detay:String(h.detay||'').split(/\n\s*\n/)).map(x=>String(x).trim()).filter(Boolean);
 
+function girisimOzet(hs){
+  const say=k=>{const m={};hs.forEach(h=>{const v=String(h[k]||'').trim();if(v)m[v]=(m[v]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const sek=say('sektor');
+  if(sek.length<2)return '';
+  const en=sek[0][1],tr=hs.filter(h=>/türkiye/i.test(String(h.ulke||''))).length;
+  const olay=say('olay').map(([k,n])=>n+' '+k.toLocaleLowerCase('tr-TR')).join(' · ');
+  return `<div class="gozet"><h3 class="alt">Bu hafta hangi alanlarda?</h3><div class="gbar">${sek.map(([k,n])=>`<div><span>${esc(k)}</span><span class="gb"><span style="width:${(n/en*100).toFixed(0)}%"></span></span><b>${n}</b></div>`).join('')}</div><p class="pyn">${esc(olay)}${tr?' · '+tr+' tanesi Türkiye’den':''}</p></div>`;
+}
+
 function haberHTML(h){
   const ks=kaynaklar(h),ds=detay(h);
   const kl=ks.length?`<ul class="kay">${ks.map(k=>`<li><a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.ad||alan(k.url))} ↗</a></li>`).join('')}</ul>`:'';
-  const ust=`<h3>${esc(h.baslik)}</h3><p>${esc(h.ozet)}</p>`;
+  const et=[h.sektor,h.olay,h.asama,h.tutar,h.ulke].map(x=>String(x||'').trim()).filter(Boolean);
+  const etk=et.length?`<span class="etk">${et.map((x,i)=>`<span${i?'':' class="s1"'}>${esc(x)}</span>`).join('')}</span>`:'';
+  const ust=`${etk}<h3>${esc(h.baslik)}</h3><p>${esc(h.ozet)}</p>`;
   if(!ds.length)return `<article class="h">${ust}${kl}</article>`;
   return `<details class="h"><summary>${ust}<span class="more"><span class="ac">Ayrıntılar${ks.length?' ve '+ks.length+' kaynak':''}</span><span class="kp">Kapat</span></span></summary><div class="det">${ds.map(p=>`<p>${esc(p)}</p>`).join('')}${kl}</div></details>`;
 }
@@ -384,7 +406,7 @@ function goster(b,id){
   const bl=arr(b.bolumler),tk=arr(b.takvim);
   $('#bolumler').innerHTML=bl.map(s=>{
     const hs=arr(s.haberler);
-    return `<section class="panel px" id="p-${idOf(s)}" data-ad="${esc(kisaOf(s))}" role="tabpanel"><div class="in"><h2>${esc(adOf(s))}<span class="say">${hs.length} haber</span></h2><div class="grid">${hs.map(haberHTML).join('')}</div><div class="gec"></div></div></section>`;
+    return `<section class="panel px" id="p-${idOf(s)}" data-ad="${esc(kisaOf(s))}" role="tabpanel"><div class="in"><h2>${esc(adOf(s))}<span class="say">${hs.length} haber</span></h2>${s.id==='girisim'?girisimOzet(hs):''}<div class="grid">${hs.map(haberHTML).join('')}</div><div class="gec"></div></div></section>`;
   }).join('');
   $('#icerik').innerHTML=bl.map(s=>{const hs=arr(s.haberler);return `<button type="button" data-hedef="p-${idOf(s)}"><b>${esc(adOf(s))} · ${hs.length} haber</b><span>${esc(hs[0]?hs[0].baslik:'')}</span></button>`}).join('');
   $('#icB').hidden=!bl.length;
